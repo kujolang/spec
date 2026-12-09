@@ -37,72 +37,72 @@ export func render(spec) {
 	cid := dict_get(spec, "id", "")
 	cat := dict_get(spec, "created_at", "")
 
-	markdown := "# Spec: " + name + "\n\n"
+	markdown := ["# Spec: " + name + "\n\n"]
 
-	markdown = markdown + "| | |\n|---|---|\n"
-	markdown = markdown + metadata_row("Priority", pri)
-	markdown = markdown + metadata_row("Status", st)
-	markdown = markdown + metadata_row("Version", ver)
-	if cid != "" { markdown = markdown + metadata_row("ID", "`" + cid + "`") }
-	if asn != "" { markdown = markdown + metadata_row("Assignee", asn) }
-	if eff != "" { markdown = markdown + metadata_row("Estimated Effort", eff) }
-	if ehrs != "" && ehrs != "0" { markdown = markdown + metadata_row("Est. Hours", ehrs) }
-	if cat != "" { markdown = markdown + metadata_row("Created", cat) }
-	markdown = markdown + "\n"
+	markdown = push(markdown, "| | |\n|---|---|\n")
+	markdown = push(markdown, metadata_row("Priority", pri))
+	markdown = push(markdown, metadata_row("Status", st))
+	markdown = push(markdown, metadata_row("Version", ver))
+	if cid != "" { markdown = push(markdown, metadata_row("ID", "`" + cid + "`")) }
+	if asn != "" { markdown = push(markdown, metadata_row("Assignee", asn)) }
+	if eff != "" { markdown = push(markdown, metadata_row("Estimated Effort", eff)) }
+	if ehrs != "" && ehrs != "0" { markdown = push(markdown, metadata_row("Est. Hours", ehrs)) }
+	if cat != "" { markdown = push(markdown, metadata_row("Created", cat)) }
+	markdown = push(markdown, "\n")
 
 	tags := dict_get_arr(spec, "tags")
 	if len(tags) > 0 {
-		markdown = markdown + "**Tags:** " + inline_code_csv(tags) + "\n\n"
+		markdown = push(markdown, "**Tags:** " + inline_code_csv(tags) + "\n\n")
 	}
 
-	markdown = markdown + section("Goal", goal)
-	if bg != "" { markdown = markdown + section("Background", bg) }
-	if sc != "" { markdown = markdown + section("Scope", sc) }
+	markdown = push(markdown, section("Goal", goal))
+	if bg != "" { markdown = push(markdown, section("Background", bg)) }
+	if sc != "" { markdown = push(markdown, section("Scope", sc)) }
 
 	ng := dict_get_arr(spec, "non_goals")
-	if len(ng) > 0 { markdown = markdown + list_section("Non-Goals", bullet_lines(ng)) }
+	if len(ng) > 0 { markdown = push(markdown, list_section("Non-Goals", bullet_lines(ng))) }
 
 	ss := dict_get_arr(spec, "relevant_systems")
-	if len(ss) > 0 { markdown = markdown + list_section("Relevant Systems", code_bullet_lines(ss)) }
+	if len(ss) > 0 { markdown = push(markdown, list_section("Relevant Systems", code_bullet_lines(ss))) }
 
 	fls := dict_get_arr(spec, "likely_files")
-	if len(fls) > 0 { markdown = markdown + list_section("Likely Files", code_bullet_lines(fls)) }
+	if len(fls) > 0 { markdown = push(markdown, list_section("Likely Files", code_bullet_lines(fls))) }
 
 	ac := dict_get_arr(spec, "acceptance_criteria")
-	if len(ac) > 0 { markdown = markdown + list_section("Acceptance Criteria", numbered_lines(ac)) }
+	if len(ac) > 0 { markdown = push(markdown, list_section("Acceptance Criteria", numbered_lines(ac))) }
 
 	ev := dict_get_arr(spec, "eval_requirements")
 	if len(ev) > 0 {
-		markdown = markdown + "## Eval Requirements\n\n| # | Description | Check Type |\n|---|---|---|\n"
+		markdown = push(markdown, "## Eval Requirements\n\n| # | Description | Check Type |\n|---|---|---|\n")
 		ei := 0
 		while ei < len(ev) {
 			er := ev[ei]
 			desc := dict_get(er, "description", "")
 			ct := dict_get(er, "check_type", "")
-			markdown = markdown + eval_row(ei + 1, desc, ct)
+			markdown = push(markdown, eval_row(ei + 1, desc, ct))
 			ei := ei + 1
 		}
-		markdown = markdown + "\n"
+		markdown = push(markdown, "\n")
 	}
 
 	rk := dict_get_arr(spec, "risks")
 	if len(rk) > 0 {
-		markdown = markdown + "## Risks\n\n| # | Risk | Severity | Mitigation |\n|---|---|---|---|\n"
+		markdown = push(markdown, "## Risks\n\n| # | Risk | Severity | Mitigation |\n|---|---|---|---|\n")
 		ri := 0
 		while ri < len(rk) {
 			robj := rk[ri]
 			rd := dict_get(robj, "risk", "")
 			sv := dict_get(robj, "severity", "")
 			mt := dict_get(robj, "mitigation", "")
-			markdown = markdown + risk_row(ri + 1, rd, sv, mt)
+			markdown = push(markdown, risk_row(ri + 1, rd, sv, mt))
 			ri := ri + 1
 		}
-		markdown = markdown + "\n"
+		markdown = push(markdown, "\n")
 	}
 
 	dp := dict_get_arr(spec, "dependencies")
 	if len(dp) > 0 {
-		markdown = markdown + "## Dependencies\n\n"
+		markdown = push(markdown, "## Dependencies\n\n")
 		di := 0
 		while di < len(dp) {
 			dep := dp[di]
@@ -111,28 +111,28 @@ export func render(spec) {
 				dtype := dict_get(dep, "type", "blocked_by")
 				desc := dict_get(dep, "description", "")
 				sid := dict_get(dep, "spec_id", "")
-				markdown = markdown + "- "
-				if dtype == "blocks" { markdown = markdown + "**Blocks:** " }
-				else { markdown = markdown + "**Blocked by:** " }
-				markdown = markdown + desc
-				if sid != "" { markdown = markdown + " (`" + sid + "`)" }
-				markdown = markdown + "\n"
+				markdown = push(markdown, "- ")
+				if dtype == "blocks" { markdown = push(markdown, "**Blocks:** ") }
+				else { markdown = push(markdown, "**Blocked by:** ") }
+				markdown = push(markdown, desc)
+				if sid != "" { markdown = push(markdown, " (`" + sid + "`)") }
+				markdown = push(markdown, "\n")
 			} else {
-				markdown = markdown + "- " + dep + "\n"
+				markdown = push(markdown, "- " + dep + "\n")
 			}
 			di := di + 1
 		}
-		markdown = markdown + "\n"
+		markdown = push(markdown, "\n")
 	}
 
 	rv := dict_get_arr(spec, "review_expectations")
-	if len(rv) > 0 { markdown = markdown + list_section("Review Expectations", bullet_lines(rv)) }
+	if len(rv) > 0 { markdown = push(markdown, list_section("Review Expectations", bullet_lines(rv))) }
 
 	hp := dict_get_arr(spec, "human_approval_points")
-	if len(hp) > 0 { markdown = markdown + list_section("Human Approval Points", numbered_lines(hp)) }
+	if len(hp) > 0 { markdown = push(markdown, list_section("Human Approval Points", numbered_lines(hp))) }
 
-	markdown = markdown + "---\n\n*Generated by Spec v" + ver + "*\n"
-	return markdown
+	markdown = push(markdown, "---\n\n*Generated by Spec v" + ver + "*\n")
+	return join(markdown, "")
 }
 
 func main() {
