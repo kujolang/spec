@@ -33,8 +33,7 @@ jobs:
         run: |
           echo "SPEC_BENCH_PROFILE=${{ matrix.bench_profile }}" >> $GITHUB_ENV
           echo "SPEC_BENCH_BASELINE_SECONDS=${{ matrix.bench_baseline }}" >> $GITHUB_ENV
-      - name: Run tests
-        run: bash tests/run_tests.sh
+      # The release gate starts by running the full CLI test suite.
       - name: Release quality gates
         env:
           SPEC_BENCH_COUNT: "30"
