@@ -54,12 +54,21 @@ def in_project(root, candidate):
         return False
 
 
+def in_lexical_project(cwd, path):
+    absolute = os.path.abspath(path)
+    if in_project(cwd, absolute):
+        return True
+    logical = os.environ.get("PWD", "")
+    return (os.path.isabs(logical) and os.path.realpath(logical) == cwd
+            and in_project(os.path.normpath(logical), absolute))
+
+
 def safe_read_path(path):
     """Check the lexical path and resolved target against the current project."""
     cwd = os.getcwd()
     if ".." in path.split(os.sep):
         message = f"Error: Path traversal detected in: {path}"
-    elif not in_project(cwd, os.path.abspath(path)):
+    elif not in_lexical_project(cwd, path):
         message = f"Error: Access to path outside project denied: {path}"
     else:
         resolved = os.path.realpath(path)
@@ -77,7 +86,7 @@ def safe_write_path(path):
     cwd = os.getcwd()
     # Resolve the original input even when its last components don't exist.
     # Collapsing '..' before resolving symlinks changes filesystem semantics.
-    return (in_project(cwd, os.path.abspath(path))
+    return (in_lexical_project(cwd, path)
             and in_project(cwd, os.path.realpath(path)))
 
 

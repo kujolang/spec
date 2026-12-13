@@ -486,6 +486,16 @@ check "spec convert preserves an error field in a round trip" bash -c "
 	'$SPEC' convert 'convert-extra.yml' --to json --output 'convert-round-trip.json' >/dev/null
 	python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' 'convert-extra.json' 'convert-round-trip.json'
 "
+check "spec reads and writes within the verified logical working directory" bash -c "
+	set -e
+	mkdir -p '$TMPDIR/physical-project'
+	ln -s '$TMPDIR/physical-project' '$TMPDIR/logical-project'
+	cd -L '$TMPDIR/logical-project'
+	printf '%s\n' '{\"name\":\"fixture\",\"goal\":\"Alias-safe project\"}' > input.json
+	'$SPEC' validate \"\$PWD/input.json\" --json >/dev/null
+	SPEC_SAFE_WRITE=on '$SPEC' convert \"\$PWD/input.json\" --to yaml --output \"\$PWD/output.yml\" >/dev/null
+	test -s output.yml
+"
 # 28. FEAT-05: spec diff reports the semantic fields that changed
 check "spec diff reports changed fields" bash -c "
 	out=\$('$SPEC' diff '$PROJECT_DIR/fixtures/valid_minimal.json' '$PROJECT_DIR/fixtures/valid_minimal.yml' 2>&1); rc=\$?
