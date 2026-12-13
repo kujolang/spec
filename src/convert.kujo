@@ -9,10 +9,7 @@ func parse_input(raw_text, input_format) {
 	if input_format == "yaml" {
 		return parse_yaml(raw_text)
 	}
-	if input_format == "toml" {
-		return parse_toml(raw_text)
-	}
-	return {"error": "unsupported input format: " + input_format}
+	return parse_toml(raw_text)
 }
 
 func serialize_output(value, output_format) {
@@ -74,10 +71,6 @@ func main() {
 		parsed = parse_input(raw_text, from_format)
 	} except err {
 		fail("failed to parse input")
-	}
-
-	if type(parsed) == "dict" && has_key(parsed, "error") {
-		fail(to_string(parsed["error"]))
 	}
 
 	output_text := ""

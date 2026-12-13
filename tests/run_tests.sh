@@ -478,6 +478,14 @@ check "spec convert YAML to JSON" bash -c "
 	'$SPEC' convert '$PROJECT_DIR/fixtures/valid_minimal.yml' --to json --output '$TMPDIR/conv.json' >/dev/null 2>&1
 	python3 -c 'import json; json.load(open(\"$TMPDIR/conv.json\"))'
 "
+check "spec convert preserves an error field in a round trip" bash -c "
+	set -e
+	cd '$TMPDIR'
+	printf '%s\n' '{\"name\":\"fixture\",\"goal\":\"Round trip\",\"error\":\"ordinary data\"}' > 'convert-extra.json'
+	'$SPEC' convert 'convert-extra.json' --to yaml --output 'convert-extra.yml' >/dev/null
+	'$SPEC' convert 'convert-extra.yml' --to json --output 'convert-round-trip.json' >/dev/null
+	python3 -c 'import json,sys; assert json.load(open(sys.argv[1])) == json.load(open(sys.argv[2]))' 'convert-extra.json' 'convert-round-trip.json'
+"
 # 28. FEAT-05: spec diff reports the semantic fields that changed
 check "spec diff reports changed fields" bash -c "
 	out=\$('$SPEC' diff '$PROJECT_DIR/fixtures/valid_minimal.json' '$PROJECT_DIR/fixtures/valid_minimal.yml' 2>&1); rc=\$?
