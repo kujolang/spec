@@ -11,7 +11,7 @@ permissions:
 jobs:
   test:
     env:
-      KUJO_RUNTIME_VERSION: "1.1.0"
+      KUJO_RUNTIME_VERSION: "1.11.0"
     strategy:
       fail-fast: false
       matrix:

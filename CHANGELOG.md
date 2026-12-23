@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+## [1.0.3] - 2026-12-22
+
+- Verify the CLI and release gates with Kujo 1.11.0.
+- Preserve conversion errors and existing outputs on failure. Accept verified working-directory aliases.
+
 - Check resolved write destinations even when output files or directories are missing.
 - Validate and cache the same bounded conversion input, and publish cache entries atomically.
 - Preserve unusual CI filenames through discovery, JSON reports, and GitHub annotations.
